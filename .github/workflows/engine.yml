@@ -50,17 +50,36 @@ jobs:
         with:
           name: tinybunny3ds-engine
           path: dist
+      - name: Flatten artifacts
+        run: |
+          mkdir -p release
+          find dist -type f -exec cp {} release/ \;
+          ls -lh release
       - name: Publish GitHub release
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            dist/tinybunny3ds.3dsx
-            dist/tinybunny3ds-engine.cia
+            release/tinybunny3ds.3dsx
+            release/tinybunny3ds-engine.cia
+          overwrite_files: true
           body: |
-            Engine-only build of the Tiny Bunny 3DS port by **timoshapirozjok**.
+            Native Nintendo 3DS port of **Tiny Bunny** by **timoshapirozjok**.
 
-            This release contains no game assets. Build the SD data package
-            (`film.txt`, `film_en.txt`, frames, audio, fonts, UI) locally from
-            your own licensed Steam copy of Tiny Bunny using `tools/build_full.py`.
-            The CIA contains only the engine and loads data from
-            `sdmc:/3ds/tinybunny3ds/`.
+            ## Что скачать
+            - `tinybunny3ds.cia` — установить через **FBI** (локальная сборка с оригинальной иконкой, лого и главной темой).
+            - `tinybunny3ds.3dsx` — положить в `/3ds/tinybunny3ds.3dsx` и запустить через Homebrew Launcher.
+            - `tinybunny3ds-engine.cia` — нейтральная engine-only сборка из CI без игрового арта.
+
+            ## Установка
+            1. Установите CIA через FBI или скопируйте `.3dsx` в `/3ds/`.
+            2. Подготовьте SD-пакет из **своей лицензионной копии Tiny Bunny в Steam**:
+               ```sh
+               python3 -m pip install pillow
+               python3 tools/build_data.py
+               ```
+               Нужны Python 3 + Pillow и `tex3ds` из devkitPro (или `TEX3DS=/путь/к/tex3ds`). `ffmpeg` желателен, но без него звук копируется из архива без пережатия.
+            3. Скопируйте содержимое `build/sd/3ds/tinybunny3ds/` в `/3ds/tinybunny3ds/` на SD-карту.
+            4. Запустите игру. Язык переключается: **Настройки → Язык** (Русский / English).
+
+            Полный SD-пакет с игровыми данными не входит в релиз по авторским правам — его нужно собрать из своей копии игры.
+            Исходники: https://github.com/timoshapirozjok/tinybunny-3ds

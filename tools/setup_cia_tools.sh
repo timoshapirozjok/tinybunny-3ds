@@ -8,8 +8,9 @@ TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 if [ ! -x "$BIN/makerom" ]; then
   echo "Скачиваю makerom..."
+  # 0.18.4 совместим с glibc Debian 12 (контейнер devkitPro).
   curl -L --fail -o "$TMP/makerom.zip" \
-    "https://github.com/3DSGuy/Project_CTR/releases/download/makerom-v0.19.0/makerom-v0.19.0-ubuntu_x86_64.zip"
+    "https://github.com/3DSGuy/Project_CTR/releases/download/makerom-v0.18.4/makerom-v0.18.4-ubuntu_x86_64.zip"
   unzip -q "$TMP/makerom.zip" -d "$TMP/makerom"
   cp "$(find "$TMP/makerom" -name makerom -type f | head -1)" "$BIN/makerom"
   chmod +x "$BIN/makerom"

@@ -68,43 +68,17 @@ def build_menu_bg(rpa: Rpa, ci: dict, tmp: Path, out: Path) -> None:
         canvas = Image.alpha_composite(canvas, fg)
     except KeyError:
         pass
-    canvas = ImageEnhance.Brightness(canvas.convert("RGB")).enhance(0.55).convert("RGBA")
-    bg = canvas.resize((400, 225), Image.LANCZOS)
-
-    # Слева — оригинальная иконка зайчика в рамке, справа — оригинальный логотип.
     try:
-        icon = load_rgba(rpa, ci, "gui/window_icon.png").convert("RGBA").resize((96, 96), Image.LANCZOS)
-        mask = Image.new("L", (96, 96), 0)
-        ImageDraw.Draw(mask).rounded_rectangle([0, 0, 95, 95], radius=12, fill=255)
-        bd = ImageDraw.Draw(bg)
-        bd.rounded_rectangle([21, 64, 118, 161], radius=13, fill=(8, 10, 16, 190),
-                             outline=(210, 214, 224, 200), width=1)
-        bg.alpha_composite(Image.composite(icon, Image.new("RGBA", (96, 96), (0, 0, 0, 0)), mask),
-                           (22, 65))
+        logo = load_rgba(rpa, ci, "interface/main_meny/logo.png")
+        lx = int((W - logo.width) * 0.47)
+        ly = int((H - logo.height) * 0.09)
+        canvas.alpha_composite(logo, (lx, ly))
     except KeyError:
         pass
-
-    variants = [("menu_bg.t3x", "interface/main_meny/logo.png"),
-                ("menu_bg_en.t3x", "interface/main_meny/logo_en.png")]
-    for fname, logo_name in variants:
-        im = bg.copy()
-        try:
-            logo = load_rgba(rpa, ci, logo_name)
-            lw, lh = logo.size
-            scale = min(190.0 / lw, 62.0 / lh)
-            nw, nh = max(1, int(lw * scale)), max(1, int(lh * scale))
-            lg = logo.resize((nw, nh), Image.LANCZOS)
-            lx = 130 + (250 - nw) // 2
-            ly = 70 + (96 - nh) // 2
-            sh = Image.new("RGBA", (nw, nh), (0, 0, 0, 0))
-            sh.putalpha(lg.getchannel("A").point(lambda v: int(v * 0.75)))
-            im.alpha_composite(sh, (lx + 2, ly + 2))
-            im.alpha_composite(lg, (lx, ly))
-        except KeyError:
-            pass
-        png = tmp / fname.replace(".t3x", ".png")
-        im.convert("RGB").save(png)
-        make_t3x(png, out / "ui" / fname, "rgb565")
+    small = canvas.convert("RGB").resize((400, 225), Image.LANCZOS)
+    png = tmp / "menu_bg.png"
+    small.save(png)
+    make_t3x(png, out / "ui/menu_bg.t3x", "rgb565")
 
 
 def build_bottom_bg(rpa: Rpa, ci: dict, tmp: Path, out: Path) -> None:

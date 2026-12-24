@@ -16,10 +16,11 @@ if [ ! -x "$BIN/makerom" ]; then
 fi
 if [ ! -x "$BIN/bannertool" ]; then
   echo "Скачиваю bannertool..."
-  curl -L --fail -o "$TMP/bannertool.tar.gz" \
-    "https://github.com/carstene1ns/3ds-bannertool/releases/download/1.2.3/bannertool-1.2.3-linux.tar.gz"
-  tar -xzf "$TMP/bannertool.tar.gz" -C "$TMP"
-  cp "$(find "$TMP" -name bannertool -type f | head -1)" "$BIN/bannertool"
+  # 1.2.0 собран под старую glibc и работает в контейнере devkitPro (Debian 12).
+  curl -L --fail -o "$TMP/bannertool.zip" \
+    "https://github.com/diasurgical/bannertool/releases/download/1.2.0/bannertool.zip"
+  unzip -q "$TMP/bannertool.zip" -d "$TMP/bannertool"
+  cp "$(find "$TMP/bannertool" -path '*linux-x86_64/bannertool' -type f | head -1)" "$BIN/bannertool"
   chmod +x "$BIN/bannertool"
 fi
 echo "Готово: $BIN/makerom, $BIN/bannertool"

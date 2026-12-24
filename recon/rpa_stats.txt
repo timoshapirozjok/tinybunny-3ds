@@ -1,0 +1,51 @@
+== по расширениям ==
+.png           9214 шт     3859.9 МиБ
+.ogg           8991 шт     1996.5 МиБ
+.jpg           1044 шт      561.1 МиБ
+.ttf             13 шт       72.7 МиБ
+.webm             6 шт       39.4 МиБ
+.rpyc           209 шт       18.8 МиБ
+.otf              2 шт       14.9 МиБ
+.rpymc            1 шт        0.0 МиБ
+
+== по каталогам ==
+images/locate                              5138 шт     3316.7 МиБ
+images/sprite                              4052 шт      657.1 МиБ
+voice/anton                                1945 шт      217.7 МиБ
+voice/Polina                                973 шт      100.9 МиБ
+images/interface                            225 шт       74.6 МиБ
+voice/olya                                  533 шт       73.0 МиБ
+voice/Alisa                                 463 шт       72.4 МиБ
+voice/romka                                 654 шт       71.2 МиБ
+images/effect                               145 шт       69.7 МиБ
+images/minigame                             219 шт       64.3 МиБ
+voice/tihonov                               408 шт       61.2 МиБ
+images/end                                   48 шт       56.7 МиБ
+voice/kate                                  372 шт       51.3 МиБ
+voice/byasha                                285 шт       43.7 МиБ
+tl/italiano                                  69 шт       38.6 МиБ
+voice/kozel                                 168 шт       38.3 МиБ
+voice/karina                                266 шт       36.9 МиБ
+tl/english                                   74 шт       36.5 МиБ
+tl/turkish                                   68 шт       34.7 МиБ
+sounds/fon                                   14 шт       34.1 МиБ
+tl/japan                                     70 шт       32.3 МиБ
+voice/episod                                164 шт       31.5 МиБ
+tl/chinese                                   72 шт       28.9 МиБ
+video/Henshin_kozel.webm                      1 шт       25.8 МиБ
+voice/father                                190 шт       25.5 МиБ
+voice/Bear                                  113 шт       22.3 МиБ
+font/XiaolaiMonoSC-Regular.ttf                1 шт       21.2 МиБ
+font/XiaolaiSC-Regular.ttf                    1 шт       21.2 МиБ
+voice/Owl                                    82 шт       14.9 МиБ
+font/nagayama_kai08.otf                       1 шт       14.9 МиБ
+music/GuitarM                                74 шт       14.5 МиБ
+voice/Wolf                                   79 шт       14.5 МиБ
+music/Dvar - schraii.ogg                      1 шт       14.4 МиБ
+font/chinese.ttf                              1 шт       12.1 МиБ
+music/will go away_vok.ogg                    1 шт       12.1 МиБ
+music/will go away.ogg                        1 шт       12.0 МиБ
+music/Lero4ka-Cold.ogg                        1 шт       11.5 МиБ
+voice/semen                                 121 шт       10.9 МиБ
+voice/Hariton                                82 шт       10.9 МиБ
+voice/killer                                 45 шт       10.8 МиБ

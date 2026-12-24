@@ -1,0 +1,22 @@
+# данные игры (не распространяются)
+recon/rpyc/
+recon/decompiled/
+recon/rpa_inventory.json
+recon/rpa_files.txt
+recon/extracted/
+build/
+*.3dsx
+*.elf
+*.cia
+*.smdh
+*.o
+*.d
+*.t3x
+*.bcfnt
+__pycache__/
+.venv/
+
+tools/bin/
+
+# сгенерированные из лицензионной игры ассеты (romfs)
+engine/romfs/

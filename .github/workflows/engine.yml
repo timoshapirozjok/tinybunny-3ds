@@ -1,0 +1,66 @@
+name: Engine build
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ 'v*' ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  engine:
+    runs-on: ubuntu-latest
+    container:
+      image: devkitpro/devkitarm:latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install packaging dependencies
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends python3-pil unzip curl ca-certificates
+
+      - name: Build engine (.3dsx)
+        run: make -C engine ROMFS= -j"$(nproc)"
+
+      - name: Build engine-only CIA (plain artwork, no game assets)
+        env:
+          TB_PLAIN_ASSETS: "1"
+          SKIP_BUILD: "1"
+        run: bash tools/package_cia.sh build/tinybunny3ds-engine.cia
+
+      - name: Upload engine artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: tinybunny3ds-engine
+          path: |
+            engine/tinybunny3ds.3dsx
+            build/tinybunny3ds-engine.cia
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: engine
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: tinybunny3ds-engine
+          path: dist
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/tinybunny3ds.3dsx
+            dist/tinybunny3ds-engine.cia
+          body: |
+            Engine-only build of the Tiny Bunny 3DS port.
+
+            This release contains no game assets. Build the SD data package
+            (`film.txt`, `film_en.txt`, frames, audio, fonts, UI) locally from
+            your own licensed Steam copy of Tiny Bunny using `tools/build_full.py`.
+            The CIA contains only the engine and loads data from
+            `sdmc:/3ds/tinybunny3ds/`.

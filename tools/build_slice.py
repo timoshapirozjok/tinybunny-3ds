@@ -4003,7 +4003,7 @@ def main():
     # конвертация кадров в t3x (параллельно)
     import time as _time
     _t0 = _time.time()
-    tex3ds = "/opt/devkitpro/tools/bin/tex3ds"
+    tex3ds = os.environ.get("TEX3DS") or shutil.which("tex3ds") or "/opt/devkitpro/tools/bin/tex3ds"
 
     def conv_frame(fid):
         png = FRAMES / f"f{fid:03d}.png"
@@ -4041,7 +4041,13 @@ def main():
             tmp_src = cached.parent / (cached.name + f".{uniq}.src")
             tmp_out = cached.parent / (cached.name + f".{uniq}.tmp.ogg")
             try:
-                tmp_src.write_bytes(rpa.read(rpa_actual(rel) or rel))
+                raw = rpa.read(rpa_actual(rel) or rel)
+                ffmpeg = shutil.which("ffmpeg")
+                if not ffmpeg:
+                    # Без ffmpeg просто кладём оригинальный OGG из архива.
+                    tmp_src.unlink(missing_ok=True)
+                    return rel, raw
+                tmp_src.write_bytes(raw)
                 if rel.startswith("music/") or rel.startswith("sounds/fon/"):
                     ac, ar, br = "2", "22050", "48k"
                 elif rel.startswith("voice/"):
@@ -4051,7 +4057,7 @@ def main():
                 ok = False
                 last_err = ""
                 for attempt in range(2):
-                    pr = subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(tmp_src),
+                    pr = subprocess.run([ffmpeg, "-v", "error", "-y", "-i", str(tmp_src),
                                          "-ac", ac, "-ar", ar, "-c:a", "libvorbis", "-b:a", br,
                                          str(tmp_out)], capture_output=True, text=True)
                     if pr.returncode == 0 and tmp_out.exists():

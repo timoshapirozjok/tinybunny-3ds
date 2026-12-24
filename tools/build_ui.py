@@ -29,7 +29,7 @@ from rpa import Rpa  # noqa: E402
 
 STEAM_DATA = Path.home() / ".local/share/Steam/steamapps/common/TinyBunny"
 ARCHIVE = STEAM_DATA / "game/archive.rpa"
-TEX3DS = "/opt/devkitpro/tools/bin/tex3ds"
+TEX3DS = os.environ.get("TEX3DS") or shutil.which("tex3ds") or "/opt/devkitpro/tools/bin/tex3ds"
 
 
 def load_rgba(rpa: Rpa, ci: dict, name: str) -> Image.Image:

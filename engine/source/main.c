@@ -2878,6 +2878,7 @@ static void draw_bottom_screen(C3D_RenderTarget *bottom, u64 now) {
             static const char *about[] = {
                 "Tiny Bunny (Steam 5.1.5)",
                 "Оригинал: Mold.FF",
+                "Создатель порта: timoshapirozjok",
                 "Нативный порт для Nintendo 3DS",
                 "citro2d / citro3d / libctru",
                 "Данные: ваша лицензионная копия",
@@ -2886,6 +2887,7 @@ static void draw_bottom_screen(C3D_RenderTarget *bottom, u64 now) {
             static const char *about_en[] = {
                 "Tiny Bunny (Steam 5.1.5)",
                 "Original: Mold.FF",
+                "Port by timoshapirozjok",
                 "Native port for Nintendo 3DS",
                 "citro2d / citro3d / libctru",
                 "Data: your licensed copy",

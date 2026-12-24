@@ -57,7 +57,7 @@ jobs:
             dist/tinybunny3ds.3dsx
             dist/tinybunny3ds-engine.cia
           body: |
-            Engine-only build of the Tiny Bunny 3DS port.
+            Engine-only build of the Tiny Bunny 3DS port by **timoshapirozjok**.
 
             This release contains no game assets. Build the SD data package
             (`film.txt`, `film_en.txt`, frames, audio, fonts, UI) locally from

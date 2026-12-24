@@ -28,8 +28,8 @@ mkdir -p build/cia
 tools/bin/bannertool makebanner -i "$ASSETS/banner.png" -a "$ASSETS/silent.wav" -o build/cia/banner.bnr
 tools/bin/bannertool makesmdh \
   -s "Tiny Bunny 3DS" \
-  -l "Native port of Tiny Bunny (requires game data on SD)" \
-  -p "Tiny Bunny 3DS port" \
+  -l "Native port of Tiny Bunny by timoshapirozjok (requires game data on SD)" \
+  -p "timoshapirozjok" \
   -i "$ASSETS/icon.png" -o build/cia/icon.icn
 TITLEID="${TITLEID:-0x0B0B01}"
 OUT="${1:-$ROOT/build/tinybunny3ds.cia}"

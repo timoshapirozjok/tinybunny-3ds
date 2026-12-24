@@ -25,7 +25,13 @@ ASSET_ARGS=()
 if [ "${TB_PLAIN_ASSETS:-0}" = "1" ]; then ASSET_ARGS+=(--plain); fi
 python3 tools/make_cia_assets.py --out "$ASSETS" "${ASSET_ARGS[@]}"
 mkdir -p build/cia
-tools/bin/bannertool makebanner -i "$ASSETS/banner.png" -a "$ASSETS/silent.wav" -o build/cia/banner.bnr
+if [ -f "$ASSETS/banner_audio.wav" ]; then
+  BANNER_AUDIO="$ASSETS/banner_audio.wav"
+else
+  BANNER_AUDIO="$ASSETS/silent.wav"
+fi
+tools/bin/bannertool makecwav -i "$BANNER_AUDIO" -o build/cia/banner.cwav -l true
+tools/bin/bannertool makebanner -i "$ASSETS/banner.png" -ca build/cia/banner.cwav -o build/cia/banner.bnr
 tools/bin/bannertool makesmdh \
   -s "Tiny Bunny 3DS" \
   -l "Native port of Tiny Bunny by timoshapirozjok (requires game data on SD)" \

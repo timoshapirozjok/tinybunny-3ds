@@ -115,6 +115,7 @@ static Glyph g_ui_glyphs[512];
 static int g_ui_glyph_count = 0;
 static bool g_ui_font_ok = false;
 static C2D_SpriteSheet g_ui_menu_sheet = NULL;
+static C2D_SpriteSheet g_ui_menu_sheet_en = NULL;
 static C2D_SpriteSheet g_ui_bottom_sheet = NULL;
 static C2D_SpriteSheet g_ui_dialog_sheet = NULL;
 static C2D_SpriteSheet g_ui_plaska_sheet = NULL;
@@ -945,6 +946,7 @@ static void free_sheet_safe(C2D_SpriteSheet sheet) {
 
 static void load_ui_assets(void) {
     g_ui_menu_sheet = load_ui_sheet("ui/menu_bg.t3x");
+    g_ui_menu_sheet_en = load_ui_sheet("ui/menu_bg_en.t3x");
     g_ui_bottom_sheet = load_ui_sheet("ui/bottom_bg.t3x");
     g_ui_dialog_sheet = load_ui_sheet("ui/dialog_panel.t3x");
     g_ui_plaska_sheet = load_ui_sheet("ui/plaska.t3x");
@@ -953,11 +955,12 @@ static void load_ui_assets(void) {
 
 static void free_ui_assets(void) {
     if (g_ui_menu_sheet) free_sheet_safe(g_ui_menu_sheet);
+    if (g_ui_menu_sheet_en) free_sheet_safe(g_ui_menu_sheet_en);
     if (g_ui_bottom_sheet) free_sheet_safe(g_ui_bottom_sheet);
     if (g_ui_dialog_sheet) free_sheet_safe(g_ui_dialog_sheet);
     if (g_ui_plaska_sheet) free_sheet_safe(g_ui_plaska_sheet);
     if (g_ui_font_sheet) free_sheet_safe(g_ui_font_sheet);
-    g_ui_menu_sheet = g_ui_bottom_sheet = g_ui_dialog_sheet = g_ui_plaska_sheet = NULL;
+    g_ui_menu_sheet = g_ui_menu_sheet_en = g_ui_bottom_sheet = g_ui_dialog_sheet = g_ui_plaska_sheet = NULL;
     g_ui_font_sheet = NULL;
 }
 
@@ -2738,8 +2741,9 @@ static void draw_top_screen(C3D_RenderTarget *top, u64 now) {
     C2D_SceneBegin(top);
 
     if (g_in_main_menu) {
-        if (g_ui_menu_sheet) {
-            draw_sheet_rect(g_ui_menu_sheet, 0.0f, (float)FRAME_Y, (float)FRAME_W, (float)FRAME_H);
+        C2D_SpriteSheet menu_sheet = (g_lang_en && g_ui_menu_sheet_en) ? g_ui_menu_sheet_en : g_ui_menu_sheet;
+        if (menu_sheet) {
+            draw_sheet_rect(menu_sheet, 0.0f, (float)FRAME_Y, (float)FRAME_W, (float)FRAME_H);
         } else {
             C2D_DrawRectSolid(0, 0, 0.0f, TOP_W, TOP_H, C2D_Color32(8, 9, 13, 255));
             draw_text_centered(TOP_W / 2.0f, 90, "TINY BUNNY");

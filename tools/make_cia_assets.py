@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import io
+import shutil
 import sys
 import wave
 from pathlib import Path
@@ -89,29 +90,57 @@ def make_original_art(archive: Path) -> tuple[Image.Image, Image.Image]:
     bd.rounded_rectangle([11, 23, 93, 105], radius=11, fill=(10, 12, 18, 190),
                          outline=(210, 214, 224, 190), width=1)
     banner.paste(bi, (12, 24), Image.composite(bi, Image.new("RGBA", (80, 80), (0, 0, 0, 0)), mask))
-    # Справа — оригинальный логотип Tiny Bunny.
-    try:
-        logo = load_rgba(rpa, ci, "images/interface/main_meny/logo_en.png")
+    # Справа — оригинальные логотипы игры: «ЗАЙЧИК» и «Tiny Bunny».
+    def place_logo(im, logo, box, y_center):
+        x0, y0, x1, y1 = box
+        maxw, maxh = x1 - x0, y1 - y0
         lw, lh = logo.size
-        scale = min(140.0 / lw, 48.0 / lh)
+        scale = min(maxw / lw, maxh / lh)
         nw, nh = max(1, int(lw * scale)), max(1, int(lh * scale))
         lg = logo.resize((nw, nh), Image.LANCZOS)
-        # белый логотип с лёгкой тенью
-        lx = 102 + (146 - nw) // 2
-        ly = 38 + (48 - nh) // 2
+        lx = x0 + (maxw - nw) // 2
+        ly = y_center - nh // 2
         sh = Image.new("RGBA", (nw, nh), (0, 0, 0, 0))
         sh.putalpha(lg.getchannel("A").point(lambda v: int(v * 0.75)))
-        banner.alpha_composite(sh, (lx + 1, ly + 2))
-        banner.alpha_composite(lg, (lx, ly))
+        im.alpha_composite(sh, (lx + 1, ly + 2))
+        im.alpha_composite(lg, (lx, ly))
+
+    try:
+        place_logo(banner, load_rgba(rpa, ci, "images/interface/main_meny/logo.png"),
+                   (102, 22, 248, 78), 49)
+        place_logo(banner, load_rgba(rpa, ci, "images/interface/main_meny/logo_en.png"),
+                   (112, 84, 240, 112), 99)
     except Exception:
         pass
-    d = ImageDraw.Draw(banner)
-    f = find_font(10, bold=True)
-    txt = "NINTENDO 3DS"
-    box = d.textbbox((0, 0), txt, font=f)
-    tw = box[2] - box[0]
-    d.text((102 + (146 - tw) // 2, 91), txt, font=f, fill=(218, 222, 232, 235))
     return banner.convert("RGB"), icon
+
+
+def make_banner_audio(archive: Path, out_wav: Path, seconds: float = 30.0) -> bool:
+    """Делает короткий зацикливаемый фрагмент главной темы игры для баннера."""
+    import subprocess
+
+    ffmpeg = shutil.which("ffmpeg")
+    if not ffmpeg:
+        return False
+    try:
+        rpa = Rpa(str(archive))
+        data = rpa.read("music/Menu_Tiny_Bunny.ogg")
+    except Exception:
+        return False
+    src = out_wav.with_suffix(".src.ogg")
+    src.write_bytes(data)
+    try:
+        af = f"afade=t=in:st=0:d=0.15,afade=t=out:st={max(0.0, seconds - 1.5):.2f}:d=1.5"
+        pr = subprocess.run([
+            ffmpeg, "-v", "error", "-y", "-i", str(src), "-t", str(seconds),
+            "-af", af, "-ar", "32768", "-ac", "1", "-c:a", "pcm_s16le", str(out_wav)
+        ], capture_output=True, text=True)
+        return pr.returncode == 0 and out_wav.exists()
+    finally:
+        try:
+            src.unlink(missing_ok=True)
+        except Exception:
+            pass
 
 
 def _draw_bunny(size: int) -> Image.Image:
@@ -185,10 +214,14 @@ def main() -> None:
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     banner = icon = None
+    audio_path = None
     if not args.plain and ARCHIVE.exists():
         try:
             banner, icon = make_original_art(ARCHIVE)
-            print("CIA-ассеты: оригинальные иконка и логотип из вашей копии игры")
+            print("CIA-ассеты: оригинальные иконка, лого и текст из вашей копии игры")
+            if make_banner_audio(ARCHIVE, out / "banner_audio.wav"):
+                audio_path = out / "banner_audio.wav"
+                print("CIA-ассеты: музыка баннера — главная тема Tiny Bunny")
         except Exception as e:
             print(f"  ! не удалось использовать арт из архива: {e}")
     if banner is None:
@@ -197,6 +230,11 @@ def main() -> None:
     banner.save(out / "banner.png")
     icon.save(out / "icon.png")
     write_silent_wav(out / "silent.wav")
+    if audio_path is None:
+        try:
+            (out / "banner_audio.wav").unlink(missing_ok=True)
+        except Exception:
+            pass
 
 
 if __name__ == "__main__":
